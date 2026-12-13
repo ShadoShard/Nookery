@@ -160,6 +160,19 @@ extern Gfx cal_icon_yajirushi_model[];
 extern Gfx cal_icon_yajirushi_gfx[];
 extern Gfx cal_icon_yajirushi_gfx2[];
 
+#ifdef TARGET_PC
+/* PAL regional settings: moves the next weekday header by whole grid columns (no change with Sunday first) */
+static Gfx* mCD_week_header_shift(Gfx* gfx, GRAPH* graph, int columns) {
+    if (g_pc_settings.pal_monday_week) {
+        Matrix_push();
+        Matrix_translate(columns * 32.0f, 0.0f, 0.0f, MTX_MULT);
+        gSPMatrix(gfx++, _Matrix_to_Mtx_new(graph), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        Matrix_pull();
+    }
+    return gfx;
+}
+#endif
+
 static void mCD_set_base_dl(Submenu* submenu, GAME* game, f32 pos_x, f32 pos_y, int sel) {
     GRAPH* graph;
     mCD_Ovl_c* calendar;
@@ -204,9 +217,19 @@ static void mCD_set_base_dl(Submenu* submenu, GAME* game, f32 pos_x, f32 pos_y, 
     gSPDisplayList(POLY_OPA_DISP++, cal_win_tuki_model);
     gSPDisplayList(POLY_OPA_DISP++, cal_win_shita_model);
     gSPDisplayList(POLY_OPA_DISP++, cal_win_futi_model);
+#ifdef TARGET_PC
+    /* PAL regional settings: Sunday moves to the last column, the other days one column left */
+    POLY_OPA_DISP = mCD_week_header_shift(POLY_OPA_DISP, graph, lbRTC_WEEK - 1);
+#endif
     gSPDisplayList(POLY_OPA_DISP++, cal_win_nitiyouT_model);
+#ifdef TARGET_PC
+    POLY_OPA_DISP = mCD_week_header_shift(POLY_OPA_DISP, graph, -1);
+#endif
     gSPDisplayList(POLY_OPA_DISP++, cal_win_doyouT_model);
     gSPDisplayList(POLY_OPA_DISP++, cal_win_hijituT_model);
+#ifdef TARGET_PC
+    POLY_OPA_DISP = mCD_week_header_shift(POLY_OPA_DISP, graph, 0);
+#endif
 
     if (calendar->move_proc_idx == mCD_MVPL_DAY && calendar->_1043 != 0) {
         flag = TRUE;

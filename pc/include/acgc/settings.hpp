@@ -109,6 +109,7 @@ struct UserSettings {
         borealis::config::Var<bool> palRegion;
         borealis::config::Var<bool> pal24HourClock;
         borealis::config::Var<bool> palDateOrder;
+        borealis::config::Var<bool> palMondayWeek;
 
         explicit Enhancements(borealis::config::Registry& registry);
     } enhancements;

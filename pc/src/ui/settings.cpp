@@ -672,6 +672,9 @@ SettingsWindow::SettingsWindow()
                  localization::get("settings.gameplay.pal_24h_clock_help"), palOff);
         add_bool(left, right, current.enhancements.palDateOrder, localization::get("settings.gameplay.pal_date_order"),
                  localization::get("settings.gameplay.pal_date_order_help"), palOff);
+        add_bool(left, right, current.enhancements.palMondayWeek,
+                 localization::get("settings.gameplay.pal_monday_week"),
+                 localization::get("settings.gameplay.pal_monday_week_help"), palOff);
     });
 }
 

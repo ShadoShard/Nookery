@@ -25,6 +25,7 @@ typedef struct {
     /* PAL regional settings: each is 1 only while "PAL Mode" and its own toggle are both on */
     int pal_24h_clock;    /* 24-hour clock in the HUD, menus, dialogue and letters */
     int pal_date_order;   /* day before month in the HUD, menus, dialogue and letters */
+    int pal_monday_week;  /* calendar weeks start on Monday */
 } PCSettings;
 
 extern PCSettings g_pc_settings;

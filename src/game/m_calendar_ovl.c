@@ -14,6 +14,17 @@
 #else
 #include "libc/math.h"
 #endif
+#ifdef TARGET_PC
+#include "pc_settings.h"
+
+/* PAL regional settings: grid column of a weekday; with Monday first, Sunday is the last column */
+static int mCD_week_column(int weekday) {
+    if (g_pc_settings.pal_monday_week) {
+        return weekday == lbRTC_SUNDAY ? lbRTC_WEEK - 1 : weekday - 1;
+    }
+    return weekday;
+}
+#endif
 
 static f32 mCD_add_calc_dt(f32* value, f32 target, f32 rate, f32 max_step, f32 min_step) {
     /* add_calc already converts its easing rate and step limits using the graph dt. */
@@ -181,6 +192,11 @@ static int mDC_weekly_to_day_data(mCD_month_entry_c* entry, int week, u32 days_a
     int ret = 0;
     int i;
 
+#ifdef TARGET_PC
+    days_after = mCD_week_column(days_after);
+    data_p = &entry->day_data[days_after];
+#endif
+
     for (i = days_after; i < 37; i += lbRTC_WEEK) {
         if ((*data_p & 0x1F) > 0) {
             week--;
@@ -288,12 +304,21 @@ static void mCD_make_calendar_data_holiday_and_icon(mCD_month_entry_c* entry, lb
     int i;
     int day = 1;
 
+#ifdef TARGET_PC
+    first_weekday = mCD_week_column(first_weekday);
+    end_day = first_weekday + days;
+#endif
+
     for (i = first_weekday; i < end_day; i++) {
         u8* data_p = &entry->day_data[i];
 
         *data_p = day;
         entry->_25[i] = mCD_make_icon(year, month, day, player_no);
+#ifdef TARGET_PC
+        if ((i % lbRTC_WEEK) == mCD_week_column(lbRTC_SUNDAY)) {
+#else
         if ((i % lbRTC_WEEK) == lbRTC_SUNDAY) {
+#endif
             *data_p = (*data_p & 0x1F) | (mCD_DAY_FIRST_OF_WEEK << 5);
         } else {
             *data_p = (*data_p & 0x1F) | (1 << 5);
@@ -383,7 +408,11 @@ static void mCD_make_calendar_data_unfixed_day_event(mCD_month_entry_c* entry, l
     }
 
     month_entry = &entry[lbRTC_JUNE - 1];
+#ifdef TARGET_PC
+    for (j = mCD_week_column(lbRTC_SUNDAY); j < 37; j += lbRTC_WEEK) {
+#else
     for (j = 0; j < 37; j += lbRTC_WEEK) {
+#endif
         int day = month_entry->day_data[j] & 0x1F;
 
         if (day > 0) {
@@ -392,7 +421,11 @@ static void mCD_make_calendar_data_unfixed_day_event(mCD_month_entry_c* entry, l
     }
 
     month_entry = &entry[lbRTC_NOVEMBER - 1];
+#ifdef TARGET_PC
+    for (k = mCD_week_column(lbRTC_SUNDAY); k < 37; k += lbRTC_WEEK) {
+#else
     for (k = 0; k < 37; k += lbRTC_WEEK) {
+#endif
         int day = month_entry->day_data[k] & 0x1F;
 
         if (day > 0) {
