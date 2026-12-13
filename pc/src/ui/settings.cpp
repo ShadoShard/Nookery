@@ -681,6 +681,9 @@ SettingsWindow::SettingsWindow()
         add_bool(left, right, current.enhancements.palNumberFormat,
                  localization::get("settings.gameplay.pal_number_format"),
                  localization::get("settings.gameplay.pal_number_format_help"), palOff);
+        add_bool(left, right, current.enhancements.palMetricUnits,
+                 localization::get("settings.gameplay.pal_metric_units"),
+                 localization::get("settings.gameplay.pal_metric_units_help"), palOff);
     });
 }
 

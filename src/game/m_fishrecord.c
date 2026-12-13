@@ -9,6 +9,10 @@
 #include "m_handbill.h"
 #include "m_malloc.h"
 #include "m_common_data.h"
+#ifdef TARGET_PC
+#include "ac_ev_angler.h"
+#include "pc_settings.h"
+#endif
 
 static void mFR_delete_record(mFR_record_c* record) {
     mem_clear((u8*)record, sizeof(mFR_record_c), 0);
@@ -130,6 +134,20 @@ extern void mEv_fishRecord_set(PersonalID_c* pid, int size) {
 extern int mFR_fish_rndsize(int fish_size) {
     f32 rng = fqrand();
 
+#ifdef TARGET_PC
+    /* PAL regional settings: sizes in centimeters */
+    if (g_pc_settings.pal_metric_units) {
+        switch (fish_size) {
+            case mFR_SIZE_LARGE:
+                return 50.0f + 20.0f * rng * rng;
+            case mFR_SIZE_MEDIUM:
+                return 30.0f + 20.0f * rng;
+            default: /* mFR_SIZE_SMALL */
+                return 30.0f - 20.0f * rng * rng;
+        }
+    }
+#endif
+
     switch (fish_size) {
         case mFR_SIZE_LARGE:
             return (50.0f + 20.0f * rng * rng) / 2.54f;
@@ -139,6 +157,38 @@ extern int mFR_fish_rndsize(int fish_size) {
             return (30.0f - 20.0f * rng * rng) / 2.54f;
     }
 }
+
+#ifdef TARGET_PC
+static int mFR_pc_convert_size(int size, int metric) {
+    return metric ? (int)(size * 2.54f + 0.5f) : (int)(size / 2.54f + 0.5f);
+}
+
+/* PAL regional settings: the saved fish sizes are plain numbers, so a byte from the unused end of the save keeps
+ * their unit (0 = inches, as in every US save). When Metric Units no longer matches it, the records and the
+ * tourney's best catch are converted. */
+extern void mFR_pc_sync_unit(void) {
+    static const int tourneys[] = { mEv_EVENT_FISHING_TOURNEY_1, mEv_EVENT_FISHING_TOURNEY_2 };
+    u8 metric = g_pc_settings.pal_metric_units != 0;
+    int i;
+
+    if (Save_Get(pc_fish_size_unit) == metric) {
+        return;
+    }
+    for (i = 0; i < mFR_RECORD_NUM; i++) {
+        mFR_record_c* record = Save_Get(fishRecord) + i;
+
+        record->size = mFR_pc_convert_size(record->size, metric);
+    }
+    for (i = 0; i < (int)(sizeof(tourneys) / sizeof(tourneys[0])); i++) {
+        aEANG_event_data_c* fish_p = (aEANG_event_data_c*)mEv_get_save_area(tourneys[i], 0);
+
+        if (fish_p != NULL) {
+            fish_p->size = mFR_pc_convert_size(fish_p->size, metric);
+        }
+    }
+    Save_Get(pc_fish_size_unit) = metric;
+}
+#endif
 
 extern int mFR_make_NpcRecord(lbRTC_hour_t hour) {
     int rand;

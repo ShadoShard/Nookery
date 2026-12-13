@@ -192,6 +192,18 @@ extern int mString_Load_NumberStringAddUnitFromRom(u8* dst, u16 num, int str_no)
     num_len++;
 
     /* Add the unit */
+#ifdef TARGET_PC
+    /* PAL regional settings: metric unit names instead of inches, yards and miles */
+    if (g_pc_settings.pal_metric_units && str_no >= 0x29E && str_no <= 0x2A0) {
+        static const char* metric_units[] = { "cm", "m", "km" };
+        const char* unit = metric_units[str_no - 0x29E];
+
+        while (*unit != '\0' && num_len < mMsg_FREE_STRING_LEN) {
+            dst[num_len++] = (u8)*unit++;
+        }
+        return num_len;
+    }
+#endif
     mString_Load_StringFromRom(dst + num_len, mMsg_FREE_STRING_LEN - num_len, str_no);
     return mMsg_Get_Length_String(dst, mMsg_FREE_STRING_LEN);
 }

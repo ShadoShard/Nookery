@@ -195,6 +195,8 @@
   "settings.gameplay.pal_date_order_help": "Put the day before the month, as in 13 December or \"the 13th of December\", on the clock, menus, notice board, dialogue and letters.",
   "settings.gameplay.pal_event_dates": "Event Dates",
   "settings.gameplay.pal_event_dates_help": "Hold Spring Cleaning on 15 March and Labor Day on 1 May, as in the PAL release. Takes effect from the next day.",
+  "settings.gameplay.pal_metric_units": "Metric Units",
+  "settings.gameplay.pal_metric_units_help": "Measure fish in centimeters, and use kilograms, meters and kilometers in dialogue.",
   "settings.gameplay.pal_monday_week": "Week Starts on Monday",
   "settings.gameplay.pal_monday_week_help": "Start the weeks on the calendar with Monday.",
   "settings.gameplay.pal_number_format": "Number Format (1.000)",

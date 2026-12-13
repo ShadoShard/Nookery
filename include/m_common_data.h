@@ -170,7 +170,8 @@ typedef struct Save_s {
     /* 0x02418B */ u8 _2418B[0x24198 - 0x2418B];
     /* 0x024198 */ OSTime travel_hard_time;
     /* 0x0241A0 */ lbRTC_time_c saved_auto_nwrite_time; /* save data notice time used for fishing tourney results? */
-    /* 0x0241A8 */ u8 _241A8[0x242A0 - 0x241A8];
+    /* 0x0241A8 */ u8 pc_fish_size_unit; /* PC: unit of the fish sizes above, 1 = cm (unused by the game) */
+    /* 0x0241A9 */ u8 _241A9[0x242A0 - 0x241A9];
 } Save_t;
 
 typedef union save_u {

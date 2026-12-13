@@ -483,6 +483,11 @@ extern void play_init(GAME* game) {
         my_malloc_current = &my_malloc_func;
     }
 
+#ifdef TARGET_PC
+    /* PAL regional settings: the saved fish sizes must be in the unit Metric Units shows before the tourney
+     * results below are worked out (mNtc_set_auto_nwrite_data) or an angler is set up */
+    mFR_pc_sync_unit();
+#endif
     mFM_FieldInit(play);
     VR_Box_ct(play);
     mMmd_MakeMuseumDisplayData();
@@ -555,6 +560,8 @@ static void Game_play_move(GAME* game) {
         extern int g_pc_paused;
         if (g_pc_paused) return;
     }
+    /* PAL regional settings: keep the saved fish sizes in the unit Metric Units shows */
+    mFR_pc_sync_unit();
 #endif
 
     game->doing_point = 0;

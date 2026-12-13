@@ -31,6 +31,9 @@ extern int mFR_make_NpcRecord(lbRTC_hour_t hour);
 extern void mEv_fishRecord_holder(PersonalID_c* winning_pid, u32* winning_size, const lbRTC_ymd_c* contest_date);
 extern int mEv_fishday(lbRTC_ymd_c* dates, lbRTC_time_c* time);
 extern void mFR_fishmail();
+#ifdef TARGET_PC
+extern void mFR_pc_sync_unit(void);
+#endif
 
 #ifdef __cplusplus
 }
