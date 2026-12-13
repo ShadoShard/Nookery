@@ -31,7 +31,12 @@ void aPG_set_loan_balance() {
         int l;
         mFont_UnintToString(str, aPG_LOAN_STR_LEN, loan, 0x6, TRUE, FALSE, TRUE);
         l = mMsg_Get_Length_String(str, 0x7);
+#ifdef TARGET_PC
+        /* PAL regional settings: "1.000.000" */
+        str[l] = g_pc_settings.pal_number_format ? CHAR_PERIOD : CHAR_COMMA;
+#else
         str[l] = CHAR_COMMA;
+#endif
         length = l;
     }
     mMsg_Set_free_str(msg_p, mMsg_FREE_STR1, str, length);

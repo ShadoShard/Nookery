@@ -3,6 +3,9 @@
 #include "audio.h"
 #include "sys_matrix.h"
 #include "m_font.h"
+#ifdef TARGET_PC
+#include "pc_settings.h"
+#endif
 #ifdef MOUSE_INPUT
 #include "game_pointer.h"
 #endif
@@ -541,6 +544,11 @@ extern void mWR_warning_ovl_construct(Submenu* submenu) {
     mem_clear((u8*)&wr_ovl_data, sizeof(mWR_Ovl_c), 0);
     overlay->warning_ovl = &wr_ovl_data;
   }
+
+#ifdef TARGET_PC
+  /* PAL regional settings: "99.999 Bells" */
+  wr_more_than_99999_Bells[12] = g_pc_settings.pal_number_format ? CHAR_PERIOD : CHAR_COMMA;
+#endif
 
   mWR_warning_ovl_init(submenu);
   mWR_warning_ovl_set_proc(submenu);

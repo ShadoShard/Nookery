@@ -9,6 +9,9 @@
 #include "types.h"
 #include "libultra/gu.h"
 #include "sys_matrix.h"
+#ifdef TARGET_PC
+#include "pc_settings.h"
+#endif
 #include "MSL_C/w_math.h"
 #include "m_rcp.h"
 #include "libc64/math64.h"
@@ -118,7 +121,12 @@ extern int mFont_UnintToString(u8* str, int figure, u32 num, int figure_start, i
                         str[j] = str[j + 1];
                     }
 
+#ifdef TARGET_PC
+                    /* PAL regional settings: "1.000" */
+                    str[i] = g_pc_settings.pal_number_format ? CHAR_PERIOD : CHAR_COMMA;
+#else
                     str[i] = CHAR_COMMA;
+#endif
                     count = 0;
                 }
             }

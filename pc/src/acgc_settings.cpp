@@ -243,7 +243,8 @@ UserSettings::Enhancements::Enhancements(borealis::config::Registry& registry)
       travelMoveOutChance(registry, "gameplay.travelMoveOutChance", TravelMoveOutChance::Default),
       palRegion(registry, "gameplay.palRegion", false), pal24HourClock(registry, "gameplay.pal24HourClock", true),
       palDateOrder(registry, "gameplay.palDateOrder", true), palMondayWeek(registry, "gameplay.palMondayWeek", true),
-      palEventDates(registry, "gameplay.palEventDates", true)
+      palEventDates(registry, "gameplay.palEventDates", true),
+      palNumberFormat(registry, "gameplay.palNumberFormat", true)
 {
 }
 
@@ -362,6 +363,7 @@ void apply_settings_bridge(bool refreshGameplay)
     g_pc_settings.pal_date_order = palRegion && current.enhancements.palDateOrder.get() ? 1 : 0;
     g_pc_settings.pal_monday_week = palRegion && current.enhancements.palMondayWeek.get() ? 1 : 0;
     g_pc_settings.pal_event_dates = palRegion && current.enhancements.palEventDates.get() ? 1 : 0;
+    g_pc_settings.pal_number_format = palRegion && current.enhancements.palNumberFormat.get() ? 1 : 0;
     g_pc_settings.master_volume = current.audio.masterVolume.get();
     g_pc_settings.stick_deadzone = current.input.stickDeadzone.get();
     g_pc_settings.cstick_deadzone = current.input.cstickDeadzone.get();

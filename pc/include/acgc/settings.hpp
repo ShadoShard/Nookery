@@ -111,6 +111,7 @@ struct UserSettings {
         borealis::config::Var<bool> palDateOrder;
         borealis::config::Var<bool> palMondayWeek;
         borealis::config::Var<bool> palEventDates;
+        borealis::config::Var<bool> palNumberFormat;
 
         explicit Enhancements(borealis::config::Registry& registry);
     } enhancements;

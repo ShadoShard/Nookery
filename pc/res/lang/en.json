@@ -197,6 +197,8 @@
   "settings.gameplay.pal_event_dates_help": "Hold Spring Cleaning on 15 March and Labor Day on 1 May, as in the PAL release. Takes effect from the next day.",
   "settings.gameplay.pal_monday_week": "Week Starts on Monday",
   "settings.gameplay.pal_monday_week_help": "Start the weeks on the calendar with Monday.",
+  "settings.gameplay.pal_number_format": "Number Format (1.000)",
+  "settings.gameplay.pal_number_format_help": "Use periods between thousands, as in 1.000 Bells.",
   "settings.gameplay.pal_region": "PAL Mode",
   "settings.gameplay.pal_region_help": "Play with the regional formats, event dates and fixes of the European (PAL) release. The language and game speed stay the same. Choose which changes apply below.",
   "settings.gameplay.pal_section": "Regional Settings",

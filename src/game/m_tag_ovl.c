@@ -2,6 +2,7 @@
 
 #ifdef TARGET_PC
 #include "game_pointer.h"
+#include "pc_settings.h"
 #endif
 
 #include "m_common_data.h"
@@ -9423,6 +9424,20 @@ static void mTG_draw_func(Submenu* submenu, GAME* game, int menu_type) {
     }
 }
 
+#ifdef TARGET_PC
+/* PAL regional settings: "1.000" in the Bells amount options */
+static void mTG_set_bell_amount_words(void) {
+    static u8 us_words[3][mTG_TAG_STR_LEN + 1] = { "1000            ", "10000           ", "30000           " };
+    static u8 pal_words[3][mTG_TAG_STR_LEN + 1] = { "1.000           ", "10.000          ", "30.000          " };
+    mTG_tag_word_c* words[3] = { &mTG_tag_word_1000, &mTG_tag_word_10000, &mTG_tag_word_30000 };
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        mem_copy(words[i]->str, g_pc_settings.pal_number_format ? pal_words[i] : us_words[i], mTG_TAG_STR_LEN);
+    }
+}
+#endif
+
 extern void mTG_tag_ovl_construct(Submenu* submenu) {
 #ifdef MOUSE_INPUT
     const GamePointerFrame* pointer = acgc_pointer_frame();
@@ -9432,6 +9447,10 @@ extern void mTG_tag_ovl_construct(Submenu* submenu) {
     mTG_Ovl_c* tag_ovl_p;
     mTG_tag_c* tag;
     int i;
+
+#ifdef TARGET_PC
+    mTG_set_bell_amount_words();
+#endif
 
     if (submenu->overlay->tag_ovl == NULL) {
         mem_clear((u8*)&tag_ovl_data, sizeof(tag_ovl_data), 0);

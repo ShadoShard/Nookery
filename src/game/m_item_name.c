@@ -5,6 +5,9 @@
 #include "m_room_type.h"
 #include "m_actor_type.h"
 #include "m_font.h"
+#ifdef TARGET_PC
+#include "pc_settings.h"
+#endif
 
 static u8 itemArt_Paper[PAPER_NUM] = {
     mIN_ARTICLE_NONE, mIN_ARTICLE_NONE, mIN_ARTICLE_NONE, mIN_ARTICLE_NONE, mIN_ARTICLE_NONE, mIN_ARTICLE_NONE,
@@ -511,6 +514,19 @@ extern void mIN_copy_name_str(u8* dst, mActor_name_t item) {
             case NAME_TYPE_ITEM1: {
                 mIN_dma_itemName(item_name, itemName_table[ITEM_NAME_GET_CAT(item_no)] +
                                                 ITEM_NAME_GET_INDEX(item_no) * mIN_ITEM_NAME_LEN);
+#ifdef TARGET_PC
+                /* PAL regional settings: "1.000 Bells" */
+                if (g_pc_settings.pal_number_format && ITEM_NAME_GET_CAT(item_no) == ITEM1_CAT_MONEY) {
+                    int i;
+
+                    for (i = 1; i < mIN_ITEM_NAME_LEN - 1; i++) {
+                        if (item_name[i] == CHAR_COMMA && item_name[i + 1] >= CHAR_ZERO &&
+                            item_name[i + 1] <= CHAR_NINE) {
+                            item_name[i] = CHAR_PERIOD;
+                        }
+                    }
+                }
+#endif
                 mem_copy(dst, item_name, mIN_ITEM_NAME_LEN);
                 break;
             }
