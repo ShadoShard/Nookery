@@ -108,6 +108,7 @@ struct UserSettings {
         borealis::config::Var<TravelMoveOutChance> travelMoveOutChance;
         borealis::config::Var<bool> palRegion;
         borealis::config::Var<bool> pal24HourClock;
+        borealis::config::Var<bool> palDateOrder;
 
         explicit Enhancements(borealis::config::Registry& registry);
     } enhancements;

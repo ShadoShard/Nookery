@@ -670,6 +670,8 @@ SettingsWindow::SettingsWindow()
         const auto palOff = [&current] { return !current.enhancements.palRegion.get(); };
         add_bool(left, right, current.enhancements.pal24HourClock, localization::get("settings.gameplay.pal_24h_clock"),
                  localization::get("settings.gameplay.pal_24h_clock_help"), palOff);
+        add_bool(left, right, current.enhancements.palDateOrder, localization::get("settings.gameplay.pal_date_order"),
+                 localization::get("settings.gameplay.pal_date_order_help"), palOff);
     });
 }
 

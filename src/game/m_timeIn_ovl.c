@@ -6,6 +6,9 @@
 #ifdef MOUSE_INPUT
 #include "game_pointer.h"
 #endif
+#ifdef TARGET_PC
+#include "pc_settings.h"
+#endif
 
 static mTI_Ovl_c ti_ovl_data;
 
@@ -21,6 +24,19 @@ static void mTI_change_rtctime(lbRTC_time_c* time, u16* values) {
   time->min = values[mTI_IDX_MIN];
   time->sec = 0;
 }
+
+#ifdef TARGET_PC
+/* PAL regional settings: the day comes before the month. Swaps the two, so it also maps back. */
+static int mTI_pal_order(int idx) {
+  if (idx == mTI_IDX_MONTH) {
+    return mTI_IDX_DAY;
+  }
+  if (idx == mTI_IDX_DAY) {
+    return mTI_IDX_MONTH;
+  }
+  return idx;
+}
+#endif
 
 static void mTI_copy_time(u16* dst, u16* src) {
   int i;
@@ -137,6 +153,15 @@ static u32 mTI_mouse_trigger(Submenu* submenu, mSM_MenuInfo_c* menu_info, u32 tr
     { 182.0f, 139.0f, 218.0f, 159.0f },
     { 218.0f, 139.0f, 244.0f, 159.0f }
   };
+  /* PAL regional settings: day, then the month moved 24 to the right */
+  static const f32 pal_field_bounds[mTI_IDX_OK + 1][4] = {
+    {  77.0f, 113.0f, 101.0f, 133.0f },
+    { 101.0f, 113.0f, 125.0f, 133.0f },
+    { 101.0f, 139.0f, 171.0f, 159.0f },
+    {  77.0f, 139.0f, 101.0f, 159.0f },
+    { 182.0f, 139.0f, 218.0f, 159.0f },
+    { 218.0f, 139.0f, 244.0f, 159.0f }
+  };
   mTI_Ovl_c* timeIn_ovl = submenu->overlay->timeIn_ovl;
   f32 mouse_x, mouse_y;
   u32 pressed;
@@ -158,7 +183,7 @@ static u32 mTI_mouse_trigger(Submenu* submenu, mSM_MenuInfo_c* menu_info, u32 tr
   wheel = pointer->scroll_steps_y;
 
   for (i = 0; i <= mTI_IDX_OK; i++) {
-    const f32* bounds = field_bounds[i];
+    const f32* bounds = g_pc_settings.pal_date_order ? pal_field_bounds[i] : field_bounds[i];
 
     if (mouse_x >= bounds[0] && mouse_x < bounds[2] &&
         mouse_y >= bounds[1] && mouse_y < bounds[3]) {
@@ -203,6 +228,12 @@ static void mTI_move_Play(Submenu* submenu, mSM_MenuInfo_c* menu_info) {
   else if ((trigger & (BUTTON_B | BUTTON_CLEFT))) {
     if (timeIn_ovl->sel_idx > 0) {
       sAdo_SysTrgStart(0x1003);
+#ifdef TARGET_PC
+      if (g_pc_settings.pal_date_order) {
+        timeIn_ovl->sel_idx = mTI_pal_order(mTI_pal_order(timeIn_ovl->sel_idx) - 1);
+      }
+      else
+#endif
       timeIn_ovl->sel_idx--;
     }
   }
@@ -213,6 +244,12 @@ static void mTI_move_Play(Submenu* submenu, mSM_MenuInfo_c* menu_info) {
       }
     }
     else {
+#ifdef TARGET_PC
+      if (g_pc_settings.pal_date_order) {
+        timeIn_ovl->sel_idx = mTI_pal_order(mTI_pal_order(timeIn_ovl->sel_idx) + 1);
+      }
+      else
+#endif
       timeIn_ovl->sel_idx++;
 
       if (timeIn_ovl->sel_idx == mTI_IDX_OK) {
@@ -324,6 +361,9 @@ static void mTI_timeIn_ovl_move(Submenu* submenu) {
 
 extern Gfx tim_win_mode[];
 extern Gfx tim_win_model[];
+#ifdef TARGET_PC
+extern Gfx tim_win_pal_model[];
+#endif
 extern Gfx tim_win_month_model[];
 extern Gfx tim_win_youbi_model[];
 
@@ -405,6 +445,13 @@ static void mTI_set_frame_dl(Submenu* submenu, GRAPH* graph, f32 x, f32 y) {
   gDPSetTileSize_Dolphin(gfx++, G_TX_RENDERTILE, s, t, 32, 32);
 
   /* Draw window background */
+#ifdef TARGET_PC
+  /* PAL regional settings: no commas in the date */
+  if (g_pc_settings.pal_date_order) {
+    gSPDisplayList(gfx++, tim_win_pal_model);
+  }
+  else
+#endif
   gSPDisplayList(gfx++, tim_win_model);
   
   /* Set text color */
@@ -418,8 +465,22 @@ static void mTI_set_frame_dl(Submenu* submenu, GRAPH* graph, f32 x, f32 y) {
   gDPSetPrimColor(gfx++, 0, 255, col[0], col[1], col[2], 255);
 
   /* Draw month text */
+#ifdef TARGET_PC
+  /* PAL regional settings: the month goes after the day */
+  if (g_pc_settings.pal_date_order) {
+    Matrix_push();
+    Matrix_translate(24.0f, 0.0f, 0.0f, MTX_MULT);
+    gSPMatrix(gfx++, _Matrix_to_Mtx_new(graph), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+    Matrix_pull();
+  }
+#endif
   gSPSegment(gfx++, G_MWO_SEGMENT_8, month_tex[timeIn_ovl->values[mTI_IDX_MONTH] - 1]);
   gSPDisplayList(gfx++, tim_win_month_model);
+#ifdef TARGET_PC
+  if (g_pc_settings.pal_date_order) {
+    gSPMatrix(gfx++, _Matrix_to_Mtx_new(graph), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+  }
+#endif
   
   /* Draw weekday text */
   gSPSegment(gfx++, G_MWO_SEGMENT_8, week_tex[week]);
@@ -515,6 +576,10 @@ static void mTI_set_character(Submenu* submenu, GAME* game, f32 x, f32 y) {
         value += GAME_YEAR_MIN;
         digits = 4;
         text_x -= 12.0f;
+      }
+      /* PAL regional settings: the day goes before the month */
+      if (i == mTI_IDX_DAY && g_pc_settings.pal_date_order) {
+        text_x = 85.0f;
       }
 #endif
       if (i == timeIn_ovl->sel_idx) {

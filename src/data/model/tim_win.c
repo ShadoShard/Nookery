@@ -641,3 +641,43 @@ Gfx tim_win_model[] = {
     gsSPDisplayList(tim_win_moji_model),
     gsSPEndDisplayList(),
 };
+
+#ifdef TARGET_PC
+/* PAL regional settings: day/month layout, same as above without the two commas */
+static Gfx tim_win_pal_moji_model[] = {
+    gsDPSetCombineLERP(0, 0, 0, PRIMITIVE, 0, 0, 0, TEXEL0, 0, 0, 0, COMBINED, 0, 0, 0, COMBINED),
+    gsDPSetPrimColor(0, 255, 105, 40, 185, 255),
+    gsDPSetTextureImage_Dolphin(G_IM_FMT_I, G_IM_SIZ_4b, 16, 16, tim_win_maru_tex),
+    gsDPSetTile_Dolphin(G_DOLPHIN_TLUT_DEFAULT_MODE, 0, 15, GX_CLAMP, GX_CLAMP, 0, 0),
+    gsSPVertex(&tim_win_v[43], 20, 0),
+    gsSPNTrianglesInit_5b(2, 0, 1, 2, 1, 3, 2, 0, 0, 0),
+    gsDPSetTextureImage_Dolphin(G_IM_FMT_I, G_IM_SIZ_4b, 16, 16, tim_win_on_tex),
+    gsDPSetTile_Dolphin(G_DOLPHIN_TLUT_DEFAULT_MODE, 0, 15, GX_CLAMP, GX_CLAMP, 0, 0),
+    gsSPNTrianglesInit_5b(2, 12, 13, 14, 13, 15, 14, 0, 0, 0),
+    gsSPEndDisplayList(),
+};
+
+Gfx tim_win_pal_model[] = {
+    gsSPDisplayList(tim_win_sw1T_model),
+    gsSPDisplayList(tim_win_sw2T_model),
+    gsSPDisplayList(tim_win_sw3T_model),
+    gsSPDisplayList(tim_win_sw4T_model),
+    gsSPDisplayList(tim_win_sw5T_model),
+    gsSPDisplayList(tim_win_sw6T_model),
+    gsSPDisplayList(tim_win_sw7T_model),
+    gsSPDisplayList(tim_win_sw8T_model),
+    gsSPDisplayList(tim_win_sw9T_model),
+    gsSPDisplayList(tim_win_sw10T_model),
+    gsSPDisplayList(tim_win_sw11T_model),
+    gsSPDisplayList(tim_win_sw12T_model),
+    gsSPDisplayList(tim_win_sw13T_model),
+    gsSPDisplayList(tim_win_sw14T_model),
+    gsDPSetCycleType(G_CYC_1CYCLE),
+    gsDPSetRenderMode(G_RM_XLU_SURF, G_RM_XLU_SURF2),
+    gsSPDisplayList(tim_win_ue_model),
+    gsSPDisplayList(tim_win_fukiT_model),
+    gsSPDisplayList(tim_win_tokeiT_model),
+    gsSPDisplayList(tim_win_pal_moji_model),
+    gsSPEndDisplayList(),
+};
+#endif

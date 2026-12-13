@@ -6,6 +6,20 @@
 #ifdef MOUSE_INPUT
 #include "game_pointer.h"
 #endif
+#ifdef TARGET_PC
+#include "pc_settings.h"
+
+/* PAL regional settings: the day comes before the month. Swaps the two, so it also maps back. */
+static int mBR_pal_order(int idx) {
+  if (idx == mBR_Ovl_IDX_MONTH) {
+    return mBR_Ovl_IDX_DAY;
+  }
+  if (idx == mBR_Ovl_IDX_DAY) {
+    return mBR_Ovl_IDX_MONTH;
+  }
+  return idx;
+}
+#endif
 
 static mBR_Ovl_c birthday_ovl_data;
 static u8 mBR_ok_str[2] = "OK";
@@ -48,10 +62,13 @@ static u32 mBR_mouse_trigger(Submenu* submenu, mSM_MenuInfo_c* menu_info, u32 tr
   } else if (mouse_y >= 122.0f && mouse_y < 142.0f) {
     u8 day_str[2];
     f32 width;
+    f32 day_x;
 
     mFont_UnintToString(day_str, sizeof(day_str), birthday_ovl->birthday_data[mBR_Ovl_IDX_DAY], 2, FALSE, TRUE, TRUE);
     width = mFont_GetStringWidth(day_str, sizeof(day_str), TRUE);
-    if (mouse_x >= 169.0f && mouse_x < 173.0f + width) {
+    /* PAL regional settings: the day is left of the month */
+    day_x = g_pc_settings.pal_date_order ? 85.0f : 171.0f;
+    if (mouse_x >= day_x - 2.0f && mouse_x < day_x + 2.0f + width) {
       idx = mBR_Ovl_IDX_DAY;
     } else if (mouse_x >= 196.0f && mouse_x < 200.0f + mFont_GetStringWidth(mBR_ok_str, sizeof(mBR_ok_str), TRUE)) {
       idx = mBR_Ovl_IDX_OK;
@@ -93,6 +110,15 @@ static void mBR_move_Play(Submenu* submenu, mSM_MenuInfo_c* menu_info) {
 #endif
 
   if ((trigger & (BUTTON_B | BUTTON_CLEFT))) {
+#ifdef TARGET_PC
+    if (g_pc_settings.pal_date_order) {
+      if (mBR_pal_order(*idx_p) != 0) {
+        *idx_p = mBR_pal_order(mBR_pal_order(*idx_p) - 1);
+        sAdo_SysTrgStart(0x1003);
+      }
+    }
+    else
+#endif
     if (*idx_p != 0) {
       (*idx_p)--;
       sAdo_SysTrgStart(0x1003);
@@ -108,6 +134,12 @@ static void mBR_move_Play(Submenu* submenu, mSM_MenuInfo_c* menu_info) {
       }
     }
     else {
+#ifdef TARGET_PC
+      if (g_pc_settings.pal_date_order) {
+        *idx_p = mBR_pal_order(mBR_pal_order(*idx_p) + 1);
+      }
+      else
+#endif
       (*idx_p)++;
       sAdo_SysTrgStart(NA_SE_SENTAKU_KETTEI);
     }
@@ -270,7 +302,12 @@ static void mBR_set_dl(Submenu* submenu, mSM_MenuInfo_c* menu_info, GAME* game) 
   mFont_SetLineStrings(
     game,
     str, sizeof(str),
+#ifdef TARGET_PC
+    /* PAL regional settings: the day goes before the month */
+    x + (g_pc_settings.pal_date_order ? 85.0f : 171.0f), -y + 124.0f,
+#else
     x + 171.0f, -y + 124.0f,
+#endif
     color_p[0], color_p[1], color_p[2], 255,
     FALSE,
     TRUE,
@@ -312,6 +349,12 @@ static void mBR_birthday_ovl_init(Submenu* submenu) {
 
   birthday_ovl->birthday_data[mBR_Ovl_IDX_MONTH] = lbRTC_JANUARY;
   birthday_ovl->birthday_data[mBR_Ovl_IDX_DAY] = 1;
+#ifdef TARGET_PC
+  /* PAL regional settings: the cursor starts on the day, the first field */
+  if (g_pc_settings.pal_date_order && birthday_ovl->idx == mBR_Ovl_IDX_MONTH) {
+    birthday_ovl->idx = mBR_Ovl_IDX_DAY;
+  }
+#endif
   sAdo_SysTrgStart(0x17C);
 }
 

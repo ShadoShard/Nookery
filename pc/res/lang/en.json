@@ -191,6 +191,8 @@
   "settings.gameplay.original_section": "Original Experience",
   "settings.gameplay.pal_24h_clock": "24-Hour Clock",
   "settings.gameplay.pal_24h_clock_help": "Show times as 21:00 instead of 9:00 p.m. on the clock and in dialogue.",
+  "settings.gameplay.pal_date_order": "Day/Month Dates",
+  "settings.gameplay.pal_date_order_help": "Put the day before the month, as in 13 December or \"the 13th of December\", on the clock, menus, notice board, dialogue and letters.",
   "settings.gameplay.pal_region": "PAL Mode",
   "settings.gameplay.pal_region_help": "Play with the regional formats, event dates and fixes of the European (PAL) release. The language and game speed stay the same. Choose which changes apply below.",
   "settings.gameplay.pal_section": "Regional Settings",

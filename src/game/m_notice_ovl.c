@@ -13,6 +13,7 @@
 #endif
 #ifdef TARGET_PC
 #include <math.h>
+#include "pc_settings.h"
 #else
 #include "libc/math.h"
 #endif
@@ -610,6 +611,24 @@ static void mNT_set_day_strings_dl(GAME* game, lbRTC_time_c* time_p, f32 x, f32 
 
     str_p = &month_str[time_p->month - 1];
     month_width = (f32)mFont_GetStringWidth(str_p->str, str_p->len, TRUE) * 0.75f;
+
+#ifdef TARGET_PC
+    /* PAL regional settings: "13 December 2026", placed like the PAL release */
+    if (g_pc_settings.pal_date_order) {
+        f32 space_width = (f32)mFont_GetCodeWidth(CHAR_SPACE, TRUE) * 0.75f;
+
+        mFont_SetLineStrings(game, str_p->str, str_p->len, (x + 227.0f) - month_width, -y + 46, 0, 0, 255, 255, FALSE,
+                             TRUE, 0.75f, 0.75f, mFont_MODE_POLY);
+        mFont_UnintToString(day_str, 2, time_p->day, 2, FALSE, TRUE, TRUE);
+        mFont_SetLineStrings(game, day_str, sizeof(day_str), ((x + 212.0f) - month_width) - space_width, -y + 46, 0, 0,
+                             255, 255, FALSE, TRUE, 0.75f, 0.75f, mFont_MODE_POLY);
+        mFont_UnintToString(&year_str[0], 2, time_p->year / 100, 2, FALSE, TRUE, FALSE);
+        mFont_UnintToString(&year_str[2], 2, time_p->year % 100, 2, FALSE, TRUE, FALSE);
+        mFont_SetLineStrings(game, year_str, sizeof(year_str), x + 233.0f, -y + 46, 0, 0, 255, 255, FALSE, TRUE, 0.75f,
+                             0.75f, mFont_MODE_POLY);
+        return;
+    }
+#endif
 
     mFont_SetLineStrings(game, str_p->str, str_p->len, (x + 213.0f) - month_width, -y + 46, 0, 0, 255, 255, FALSE, TRUE,
                          0.75f, 0.75f, mFont_MODE_POLY);

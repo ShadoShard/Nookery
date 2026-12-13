@@ -408,6 +408,13 @@ static void banti_draw_hiduke_sub(Gfx** gfx_pp, GAME* game, Banti_anim_c* anim, 
     int joint;
     Banti_callback_c callback_data;
 
+#ifdef TARGET_PC
+    /* PAL regional settings: day on the left, month on the right */
+    if (g_pc_settings.pal_date_order) {
+        set_pos = &set_pos_table[pos_idx ^ 1];
+    }
+#endif
+
     Matrix_push();
     Matrix_translate(set_pos->x, set_pos->y, set_pos->z, MTX_MULT);
 

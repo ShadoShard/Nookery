@@ -241,7 +241,8 @@ UserSettings::Enhancements::Enhancements(borealis::config::Registry& registry)
       borderlessAcres(registry, "gameplay.borderlessAcres", true),
       pillarboxNes(registry, "gameplay.pillarboxNes", true), fastText(registry, "gameplay.fastText", true),
       travelMoveOutChance(registry, "gameplay.travelMoveOutChance", TravelMoveOutChance::Default),
-      palRegion(registry, "gameplay.palRegion", false), pal24HourClock(registry, "gameplay.pal24HourClock", true)
+      palRegion(registry, "gameplay.palRegion", false), pal24HourClock(registry, "gameplay.pal24HourClock", true),
+      palDateOrder(registry, "gameplay.palDateOrder", true)
 {
 }
 
@@ -357,6 +358,7 @@ void apply_settings_bridge(bool refreshGameplay)
     }
     const bool palRegion = current.enhancements.palRegion.get();
     g_pc_settings.pal_24h_clock = palRegion && current.enhancements.pal24HourClock.get() ? 1 : 0;
+    g_pc_settings.pal_date_order = palRegion && current.enhancements.palDateOrder.get() ? 1 : 0;
     g_pc_settings.master_volume = current.audio.masterVolume.get();
     g_pc_settings.stick_deadzone = current.input.stickDeadzone.get();
     g_pc_settings.cstick_deadzone = current.input.cstickDeadzone.get();
