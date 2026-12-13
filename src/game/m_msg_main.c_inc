@@ -324,6 +324,50 @@ static int mMsg_Count_MsgData(u8* data) {
     return i;
 }
 
+#ifdef TARGET_PC
+/* PAL regional settings: the strings behind the codes, so the text rules can find dates and measure lines */
+static int mMsg_pc_region_get_string(int code, u8* buf, int buf_size) {
+    mMsg_Window_c* msg_p = mMsg_Get_base_window_p();
+    u8* str;
+    int len;
+    int i;
+
+    if (code >= mFont_CONT_CODE_PUT_STRING_FREE0 && code <= mFont_CONT_CODE_PUT_STRING_FREE9) {
+        str = msg_p->free_str[mMsg_FREE_STR0 + code - mFont_CONT_CODE_PUT_STRING_FREE0];
+        len = mMsg_FREE_STRING_LEN;
+    } else if (code >= mFont_CONT_CODE_PUT_STRING_FREE10 && code <= mFont_CONT_CODE_PUT_STRING_FREE19) {
+        str = msg_p->free_str[mMsg_FREE_STR10 + code - mFont_CONT_CODE_PUT_STRING_FREE10];
+        len = mMsg_FREE_STRING_LEN;
+    } else if (code >= mFont_CONT_CODE_PUT_STRING_ITEM0 && code <= mFont_CONT_CODE_PUT_STRING_ITEM4) {
+        str = msg_p->item_str[code - mFont_CONT_CODE_PUT_STRING_ITEM0];
+        len = mIN_ITEM_NAME_LEN;
+    } else if (code == mFont_CONT_CODE_PUT_STRING_YEAR) {
+        return mString_Load_YearStringFromRom(buf, Common_Get(time.rtc_time.year));
+    } else if (code == mFont_CONT_CODE_PUT_STRING_MONTH) {
+        return mString_Load_MonthStringFromRom(buf, Common_Get(time.rtc_time.month));
+    } else if (code == mFont_CONT_CODE_PUT_STRING_WEEK) {
+        return mString_Load_WeekStringFromRom(buf, Common_Get(time.rtc_time.weekday));
+    } else if (code == mFont_CONT_CODE_PUT_STRING_DAY) {
+        return mString_Load_DayStringFromRom(buf, Common_Get(time.rtc_time.day));
+    } else {
+        return -1;
+    }
+
+    len = mMsg_Get_Length_String(str, len);
+    if (len > buf_size) {
+        len = buf_size;
+    }
+    for (i = 0; i < len; i++) {
+        buf[i] = str[i];
+    }
+    return len;
+}
+
+/* The text area of the window is 192 pixels wide (see mMsg_draw_font). The bubble has room up to 204 on the rows
+ * above the last one, where the next-page arrow sits. */
+static const PCRegionTextLayout mMsg_pc_region_layout = { mMsg_pc_region_get_string, 192, 204, mMsg_MAX_LINE };
+#endif
+
 static int mMsg_LoadMsgData(mMsg_Data_c* msg_data, int index, int cut) {
     if (msg_data != NULL) {
         u32 addr;
@@ -364,6 +408,14 @@ static int mMsg_LoadMsgData(mMsg_Data_c* msg_data, int index, int cut) {
                         break;
                     }
                 }
+            }
+
+            /* PAL regional settings: dates, times, numbers and units in the text. A rewrite grows the text by a
+             * few bytes at most; the limit keeps the room the US text leaves for names. */
+            if (pc_region_text_flags() != 0) {
+                len = mMsg_Count_MsgData(msg_data->text_buf.data);
+                pc_region_text_apply(msg_data->text_buf.data, len, MIN(len + 32, mMsg_MSG_BUF_MAX),
+                                     pc_region_text_flags(), &mMsg_pc_region_layout);
             }
 #endif
 

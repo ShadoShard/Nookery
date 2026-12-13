@@ -5,6 +5,10 @@
 #include "m_string.h"
 #include "m_font.h"
 #include "libultra/libultra.h"
+#ifdef TARGET_PC
+#include "m_board_ovl.h"
+#include "pc_region_text.h"
+#endif
 
 static u32 Ps_table_rom_start;
 static u32 Ps_rom_start;
@@ -603,6 +607,26 @@ ATTRIBUTE_ALIGN(32) static u8 mHandbill_mail_buff[263];
 
 ATTRIBUTE_ALIGN(32) static u8 mHandbill_mail_buff[263];
 
+#ifdef TARGET_PC
+/* PAL regional settings: dates, times, numbers and units in a letter body. The free strings are already in the
+ * text here, and the rest of the buffer is filled with new lines. */
+static void mHandbill_pc_region_text(u8* buf, int buf_size) {
+    static const PCRegionTextLayout layout = { NULL, mBD_MAX_WIDTH, 0, mBD_BODY_LINE_NUM };
+    int len = buf_size;
+
+    if (pc_region_text_flags() == 0) {
+        return;
+    }
+    while (len > 0 && buf[len - 1] == CHAR_NEW_LINE) {
+        len--;
+    }
+    len = pc_region_text_apply(buf, len, buf_size, pc_region_text_flags(), &layout);
+    while (len < buf_size) {
+        buf[len++] = CHAR_NEW_LINE;
+    }
+}
+#endif
+
 static void mHandbill_Load_MailFromRom(u8* buf, int mail_no) {
     if (mail_no >= 0 && mail_no < mHandbill_MAIL_NUM) {
         u32 mail_address;
@@ -642,6 +666,9 @@ static void mHandbill_Load_MailFromRom(u8* buf, int mail_no) {
 
                 /* Do any control code processing */
                 mHandbill_Change_ControlCode(buf, mHandbill_BODY_LEN, sz, mHandbill_FILL_RETURN);
+#ifdef TARGET_PC
+                mHandbill_pc_region_text(buf, mHandbill_BODY_LEN);
+#endif
             }
         }
     }
@@ -815,6 +842,9 @@ static int mHandbillz_mail_load(mHandbillz_Info_c* info) {
         }
 
         mHandbill_Change_ControlCode(info->mail_buf_p, info->mail_buf_size, total_size, mHandbill_FILL_RETURN);
+#ifdef TARGET_PC
+        mHandbill_pc_region_text(info->mail_buf_p, (int)info->mail_buf_size);
+#endif
     }
 
     return success;
