@@ -26,6 +26,7 @@ typedef struct {
     int pal_24h_clock;    /* 24-hour clock in the HUD, menus, dialogue and letters */
     int pal_date_order;   /* day before month in the HUD, menus, dialogue and letters */
     int pal_monday_week;  /* calendar weeks start on Monday */
+    int pal_event_dates;  /* Spring Cleaning on 15 March, Labor Day on 1 May */
 } PCSettings;
 
 extern PCSettings g_pc_settings;

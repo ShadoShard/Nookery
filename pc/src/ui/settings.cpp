@@ -675,6 +675,9 @@ SettingsWindow::SettingsWindow()
         add_bool(left, right, current.enhancements.palMondayWeek,
                  localization::get("settings.gameplay.pal_monday_week"),
                  localization::get("settings.gameplay.pal_monday_week_help"), palOff);
+        add_bool(left, right, current.enhancements.palEventDates,
+                 localization::get("settings.gameplay.pal_event_dates"),
+                 localization::get("settings.gameplay.pal_event_dates_help"), palOff);
     });
 }
 

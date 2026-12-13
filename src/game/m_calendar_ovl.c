@@ -369,6 +369,14 @@ static void mCD_make_calendar_data_fixed_day_event(mCD_month_entry_c* entry) {
     int i;
 
     for (i = 0; i < ARRAY_COUNT(event_table); i++) {
+#ifdef TARGET_PC
+        /* PAL regional settings: Spring Cleaning on 15 March, Labor Day on 1 May */
+        if (g_pc_settings.pal_event_dates && event_table[i].event == mSC_EVENT_SPRING_CLEANING) {
+            mDC_set_event_day_data(entry, lbRTC_MARCH, 15, mSC_EVENT_SPRING_CLEANING, mCD_DAY_EVENT, 0);
+            mDC_set_event_day_data(entry, lbRTC_MAY, 1, mSC_EVENT_LABOR_DAY, mCD_DAY_EVENT, 0);
+            continue;
+        }
+#endif
         mDC_set_event_day_data(entry, event_table[i].month, event_table[i].day, event_table[i].event, mCD_DAY_EVENT, 0);
     }
 }
@@ -401,6 +409,12 @@ static void mCD_make_calendar_data_unfixed_day_event(mCD_month_entry_c* entry, l
     int k;
 
     for (i = 0; i < ARRAY_COUNT(event_table); i++) {
+#ifdef TARGET_PC
+        /* PAL regional settings: Labor Day is on 1 May instead of the first Monday of September */
+        if (g_pc_settings.pal_event_dates && event_table[i].event == mSC_EVENT_LABOR_DAY) {
+            continue;
+        }
+#endif
         lbRTC_day_t day = mDC_weekly_to_day_data(&entry[event_table[i].month - 1], event_table[i].week, event_table[i].weekday);
 
         day += event_table[i].days_after;

@@ -339,6 +339,19 @@ static mEv_event_today_c event_today[mEv_TODAY_EVENT_NUM];
 static int n_today_events = 0;
 
 #include "../src/game/m_event_schedule.c_inc"
+#ifdef TARGET_PC
+/* PAL regional settings: the PAL release's table (Spring Cleaning on 15 March, Labor Day on 1 May), same rows in
+ * date order */
+#define event_schedule_data event_schedule_data_pal
+#include "../src/game/m_event_schedule_pal.c_inc"
+#undef event_schedule_data
+
+typedef char mEv_pal_schedule_check[ARRAY_COUNT(event_schedule_data_pal) == ARRAY_COUNT(event_schedule_data) ? 1 : -1];
+
+static mEv_schedule_c* mEv_get_schedule_data(void) {
+    return g_pc_settings.pal_event_dates ? event_schedule_data_pal : event_schedule_data;
+}
+#endif
 
 static int status_edge = 0;
 
@@ -1768,9 +1781,11 @@ static void update_schedule_today(Event_c* event) {
 
         /* Process every event */
         for (i = 0; i < ARRAY_COUNT(event_schedule_data); i++) {
-            memcpy(sched_p, &event_schedule_data[i], sizeof(mEv_schedule_c));
 #ifdef TARGET_PC
+            memcpy(sched_p, &mEv_get_schedule_data()[i], sizeof(mEv_schedule_c));
             pc_fix_schedule_endian(sched_p);
+#else
+            memcpy(sched_p, &event_schedule_data[i], sizeof(mEv_schedule_c));
 #endif
 
             /* Perform necessary adjustments */
@@ -2687,9 +2702,11 @@ extern void mEv_make_new_special_event() {
 
         Save_Get(event_save_common).special_event.flags = 1;
         for (i = 0; i < ARRAY_COUNT(event_schedule_data); i++) {
-            memcpy(sched_p, &event_schedule_data[i], sizeof(mEv_schedule_c));
 #ifdef TARGET_PC
+            memcpy(sched_p, &mEv_get_schedule_data()[i], sizeof(mEv_schedule_c));
             pc_fix_schedule_endian(sched_p);
+#else
+            memcpy(sched_p, &event_schedule_data[i], sizeof(mEv_schedule_c));
 #endif
 
             if (update_special_event(sched_p)) {
