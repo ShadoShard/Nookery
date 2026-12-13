@@ -106,6 +106,8 @@ struct UserSettings {
         borealis::config::Var<bool> pillarboxNes;
         borealis::config::Var<bool> fastText;
         borealis::config::Var<TravelMoveOutChance> travelMoveOutChance;
+        borealis::config::Var<bool> palRegion;
+        borealis::config::Var<bool> pal24HourClock;
 
         explicit Enhancements(borealis::config::Registry& registry);
     } enhancements;

@@ -38,10 +38,12 @@ using namespace borealis::ui;
 
 namespace {
 
-void add_bool(Pane& left, Pane& right, borealis::config::Var<bool>& variable, Rml::String label, Rml::String help) {
+void add_bool(Pane& left, Pane& right, borealis::config::Var<bool>& variable, Rml::String label, Rml::String help,
+              std::function<bool()> isDisabled = {}) {
     left.register_control(left.add_child<BoolButton>(bind(variable,
                                                           {
                                                               .key = std::move(label),
+                                                              .isDisabled = std::move(isDisabled),
                                                           })),
                           right, [help = std::move(help)](Pane& pane) { pane.add_text(help); });
 }
@@ -661,6 +663,13 @@ SettingsWindow::SettingsWindow()
                  localization::get("settings.gameplay.fast_text_help"));
         add_bool(left, right, current.enhancements.pillarboxNes, localization::get("settings.gameplay.nes_aspect"),
                  localization::get("settings.gameplay.nes_aspect_help"));
+
+        left.add_section(localization::get("settings.gameplay.pal_section"));
+        add_bool(left, right, current.enhancements.palRegion, localization::get("settings.gameplay.pal_region"),
+                 localization::get("settings.gameplay.pal_region_help"));
+        const auto palOff = [&current] { return !current.enhancements.palRegion.get(); };
+        add_bool(left, right, current.enhancements.pal24HourClock, localization::get("settings.gameplay.pal_24h_clock"),
+                 localization::get("settings.gameplay.pal_24h_clock_help"), palOff);
     });
 }
 

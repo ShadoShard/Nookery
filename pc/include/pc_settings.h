@@ -22,6 +22,8 @@ typedef struct {
     int fast_text;        /* 0=normal (B latches fast text per message), 1=always fast text */
     int travel_move_out_chance; /* Percent chance the moving villager follows a traveler: 10, 50 or 100 (default) */
     int hud_at_edges;     /* 0=corner HUD stays in the centered 4:3 area, 1=anchored to widescreen edges */
+    /* PAL regional settings: each is 1 only while "PAL Mode" and its own toggle are both on */
+    int pal_24h_clock;    /* 24-hour clock in the HUD, menus, dialogue and letters */
 } PCSettings;
 
 extern PCSettings g_pc_settings;

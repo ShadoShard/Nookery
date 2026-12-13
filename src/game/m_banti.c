@@ -9,6 +9,7 @@
 #include "m_common_data.h"
 #ifdef TARGET_PC
 #include "pc_platform.h"
+#include "pc_settings.h"
 #endif
 
 static Banti_c banti;
@@ -226,6 +227,14 @@ static void banti_chk_anime_start() {
     } else {
         work1 = Common_Get(time.rtc_time.hour);
     }
+
+#ifdef TARGET_PC
+    /* PAL regional settings: the 24-hour clock shows the hour as it is */
+    if (g_pc_settings.pal_24h_clock) {
+        work0 = banti.displayed_time.hour;
+        work1 = Common_Get(time.rtc_time.hour);
+    }
+#endif
 
     disp0 = work0 / 10;
     disp1 = work1 / 10;
@@ -512,6 +521,14 @@ static void banti_draw_jikan(Gfx** gfx_pp, GAME_PLAY* play, int alpha) {
         next_hour -= 12;
     }
 
+#ifdef TARGET_PC
+    /* PAL regional settings: the 24-hour clock shows the hour as it is */
+    if (g_pc_settings.pal_24h_clock) {
+        now_hour = banti.displayed_time.hour;
+        next_hour = banti.next_time.hour;
+    }
+#endif
+
     banti_draw_jikan_sub(gfx_pp, (GAME*)play, &banti.hour_upper_anim, now_hour / 10, next_hour / 10, TRUE, 0);
     banti_draw_jikan_sub(gfx_pp, (GAME*)play, &banti.hour_lower_anim, now_hour % 10, next_hour % 10, FALSE, 1);
 
@@ -635,10 +652,16 @@ extern void banti_draw(GAME_PLAY* play) {
             }
 
             a = alpha;
-            gDPSetPrimColor(gfx_pp[0]++, 0, a, 255, 255, 120, a);
-            gDPSetEnvColor(gfx_pp[0]++, 70, 10, 10, a);
-            gSPSegment(gfx_pp[0]++, G_MWO_SEGMENT_A, am_pm_tex);
-            gSPDisplayList(gfx_pp[0]++, clk_win_ampmT_model);
+#ifdef TARGET_PC
+            /* PAL regional settings: no AM/PM sign with the 24-hour clock */
+            if (!g_pc_settings.pal_24h_clock)
+#endif
+            {
+                gDPSetPrimColor(gfx_pp[0]++, 0, a, 255, 255, 120, a);
+                gDPSetEnvColor(gfx_pp[0]++, 70, 10, 10, a);
+                gSPSegment(gfx_pp[0]++, G_MWO_SEGMENT_A, am_pm_tex);
+                gSPDisplayList(gfx_pp[0]++, clk_win_ampmT_model);
+            }
 
             gDPSetPrimColor(gfx_pp[0]++, 0, a, 255, 255, 0, a);
             gDPSetEnvColor(gfx_pp[0]++, 70, 50, 50, a);

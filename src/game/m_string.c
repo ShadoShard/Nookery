@@ -5,6 +5,9 @@
 #include "m_lib.h"
 #include "m_font.h"
 #include "m_mail.h"
+#ifdef TARGET_PC
+#include "pc_settings.h"
+#endif
 
 ATTRIBUTE_ALIGN(32) static u8 buff[MAIL_BODY_LEN - 1]; // TODO: proper bss ordering
 static u32 String_rom_start;
@@ -102,6 +105,17 @@ extern int mString_Load_HourStringFromRom(u8* dst, lbRTC_hour_t hour) {
         hour = 0;
     }
 
+#ifdef TARGET_PC
+    /* PAL regional settings: "19:00" instead of "7 p.m." */
+    if (g_pc_settings.pal_24h_clock) {
+        hour_num_len = mFont_UnintToString(dst, 15, hour, 15, TRUE, FALSE, FALSE);
+        dst[hour_num_len++] = CHAR_COLON;
+        dst[hour_num_len++] = CHAR_ZERO;
+        dst[hour_num_len++] = CHAR_ZERO;
+        return hour_num_len;
+    }
+#endif
+
     clamped_hour = hour;
     switch (clamped_hour) {
         case 0:
@@ -132,6 +146,13 @@ extern int mString_Load_HourStringFromRom2(u8* dst, lbRTC_hour_t hour) {
     if (hour > 23) {
         hour = 0;
     }
+
+#ifdef TARGET_PC
+    /* PAL regional settings: hours from 0 to 23 */
+    if (g_pc_settings.pal_24h_clock) {
+        return mFont_UnintToString(dst, 15, hour, 2, TRUE, FALSE, FALSE);
+    }
+#endif
 
     clamped_hour = hour;
     switch (clamped_hour) {
