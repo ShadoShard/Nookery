@@ -6,6 +6,9 @@
 #include "m_collision_bg.h"
 #include "sys_matrix.h"
 #include "m_rcp.h"
+#ifdef TARGET_PC
+#include "pc_settings.h"
+#endif
 
 #ifdef TARGET_PC
 static void Ef_Room_Sunshine_Minsect_actor_ct(ACTOR* actor, GAME* play);
@@ -233,8 +236,20 @@ static void BG_draw_Minsect_niwa(ACTOR* actor, GAME_PLAY* play) {
     Matrix_scale(0.0625f, 0.0625f, 0.0625f, MTX_LOAD);
     Global_kankyo_set_room_prim((GAME*)play);
     OPEN_DISP(graph);
+#ifdef TARGET_PC
+    /* PAL regional settings: AUS/PAL tweak (PAL only), the garden is drawn in the background layer, before shadows */
+    if (g_pc_settings.pal_tweaks) {
+        gSPMatrix(NEXT_BG_OPA_DISP, _Matrix_to_Mtx_new(play->game.graph), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        gSPDisplayList(NEXT_BG_OPA_DISP, rom_museum4_model);
+    } else {
+        gSPMatrix(NEXT_POLY_OPA_DISP, _Matrix_to_Mtx_new(play->game.graph),
+                  G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
+        gSPDisplayList(NEXT_POLY_OPA_DISP, rom_museum4_model);
+    }
+#else
     gSPMatrix(NEXT_POLY_OPA_DISP, _Matrix_to_Mtx_new(play->game.graph), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
     gSPDisplayList(NEXT_POLY_OPA_DISP, rom_museum4_model);
+#endif
 
     CLOSE_DISP(graph);
 }

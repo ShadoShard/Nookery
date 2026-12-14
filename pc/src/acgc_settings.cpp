@@ -246,7 +246,8 @@ UserSettings::Enhancements::Enhancements(borealis::config::Registry& registry)
       palEventDates(registry, "gameplay.palEventDates", true),
       palNumberFormat(registry, "gameplay.palNumberFormat", true),
       palMetricUnits(registry, "gameplay.palMetricUnits", true),
-      palBugFixes(registry, "gameplay.palBugFixes", true)
+      palBugFixes(registry, "gameplay.palBugFixes", true),
+      palTweaks(registry, "gameplay.palTweaks", false)
 {
 }
 
@@ -368,6 +369,7 @@ void apply_settings_bridge(bool refreshGameplay)
     g_pc_settings.pal_number_format = palRegion && current.enhancements.palNumberFormat.get() ? 1 : 0;
     g_pc_settings.pal_metric_units = palRegion && current.enhancements.palMetricUnits.get() ? 1 : 0;
     g_pc_settings.pal_bug_fixes = palRegion && current.enhancements.palBugFixes.get() ? 1 : 0;
+    g_pc_settings.pal_tweaks = palRegion && current.enhancements.palTweaks.get() ? 1 : 0;
     g_pc_settings.master_volume = current.audio.masterVolume.get();
     g_pc_settings.stick_deadzone = current.input.stickDeadzone.get();
     g_pc_settings.cstick_deadzone = current.input.cstickDeadzone.get();

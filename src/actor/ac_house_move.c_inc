@@ -387,6 +387,11 @@ static f32 aHUS_ctrl_light(HOUSE_ACTOR* house) {
 // Aus changed lights to always be on at night as long as villager is awake
 #if VERSION >= VER_GAFU01_00
     if (sched_p->current_type != mNPS_SCHED_SLEEP && animal_p->is_home == TRUE &&
+#elif defined(TARGET_PC)
+    /* PAL regional settings: AUS/PAL tweak, the lights are on whenever the villager is home and awake */
+    if ((g_pc_settings.pal_tweaks ? sched_p->current_type != mNPS_SCHED_SLEEP
+                                  : sched_p->current_type == mNPS_SCHED_IN_HOUSE) &&
+        animal_p->is_home == TRUE &&
 #else
         if (sched_p->current_type == mNPS_SCHED_IN_HOUSE && animal_p->is_home == TRUE &&
 #endif

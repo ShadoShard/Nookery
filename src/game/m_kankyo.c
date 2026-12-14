@@ -8,6 +8,9 @@
 #include "m_npc_schedule.h"
 #include "m_player_lib.h"
 #include "libultra/libultra.h"
+#ifdef TARGET_PC
+#include "pc_settings.h"
+#endif
 
 #define mEnv_TIME_TO_SECS(hour, min, sec) ((hour) * mTM_SECONDS_IN_HOUR + (min) * mTM_SECONDS_IN_MINUTE + (sec))
 
@@ -2120,7 +2123,16 @@ extern void mEnv_ManagePointLight(GAME_PLAY* play, Kankyo* kankyo, Global_light*
 
 static void mEnv_ManageChangeWeatherEnvRate() {
     if (l_mEnv_electric_light.now_weather != l_mEnv_electric_light.next_weather) {
+#ifdef TARGET_PC
+        /* PAL regional settings: AUS/PAL tweak, the light follows a weather change faster */
+        if (g_pc_settings.pal_tweaks) {
+            l_mEnv_electric_light.change_weather_env_rate += 1.0f / 250.0f;
+        } else {
+            l_mEnv_electric_light.change_weather_env_rate += mEnv_CHANGE_WEATHER_ENV_RATE;
+        }
+#else
         l_mEnv_electric_light.change_weather_env_rate += mEnv_CHANGE_WEATHER_ENV_RATE;
+#endif
 
         if (l_mEnv_electric_light.change_weather_env_rate >= 1.0f) {
             l_mEnv_electric_light.change_weather_env_rate = 1.0f;

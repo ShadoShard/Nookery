@@ -44,8 +44,13 @@ static void fIIH_ct(FTR_ACTOR* ftr_actor, u8* data) {
 
 // Aus version reworks the treasure chest movement animation to process the state
 // on the current frame instead of the previous frame's state.
+#if VERSION >= VER_GAFU01_00 || defined(TARGET_PC)
 #if VERSION >= VER_GAFU01_00
 void fIIH_mv(FTR_ACTOR* ftr_actor, ACTOR* my_room_actor, GAME* game, u8* data) {
+#else
+/* PAL regional settings: the Aus version, used by fIIH_mv below with the AUS/PAL tweaks on */
+static void fIIH_mv_aus(FTR_ACTOR* ftr_actor, ACTOR* my_room_actor, GAME* game, u8* data) {
+#endif
     cKF_SkeletonInfo_R_c* keyf = &ftr_actor->keyframe;
     int state = cKF_SkeletonInfo_R_play(keyf);
 
@@ -81,10 +86,18 @@ void fIIH_mv(FTR_ACTOR* ftr_actor, ACTOR* my_room_actor, GAME* game, u8* data) {
         }
     }
 }
-#else
+#endif
+#if VERSION < VER_GAFU01_00
 void fIIH_mv(FTR_ACTOR* ftr_actor, ACTOR* my_room_actor, GAME* game, u8* data) {
     cKF_SkeletonInfo_R_c* keyf;
 
+#ifdef TARGET_PC
+    /* PAL regional settings: AUS/PAL tweak, the chest reacts on the frame its animation ends, not the frame after */
+    if (g_pc_settings.pal_tweaks) {
+        fIIH_mv_aus(ftr_actor, my_room_actor, game, data);
+        return;
+    }
+#endif
     keyf = &ftr_actor->keyframe;
     if ((ftr_actor->switch_changed_flag != FALSE) &&
         (aMR_GetContactInfoLayer1()->contact_direction == aMR_CONTACT_DIR_FRONT) &&

@@ -206,6 +206,8 @@
   "settings.gameplay.pal_region": "PAL Mode",
   "settings.gameplay.pal_region_help": "Play with the regional formats, event dates and fixes of the European (PAL) release. The language and game speed stay the same. Choose which changes apply below.",
   "settings.gameplay.pal_section": "Regional Settings",
+  "settings.gameplay.pal_tweaks": "Minor Tweaks",
+  "settings.gameplay.pal_tweaks_help": "Use small changes from the Australian and European releases that aren't clear bug fixes: villagers' lights stay on all evening while they're home and awake, the light follows weather changes faster, the island treasure chest reacts a frame sooner, and the museum's insect garden is drawn as background.",
   "settings.gameplay.qol_section": "Quality of Life",
   "settings.gameplay.resetti": "Resetti",
   "settings.gameplay.resetti_help": "Keep Resetti when you quit without saving.",

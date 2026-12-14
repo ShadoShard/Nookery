@@ -30,6 +30,7 @@ typedef struct {
     int pal_number_format; /* "1.000" thousands separators */
     int pal_metric_units; /* fish sizes in cm, metric units in dialogue and letters */
     int pal_bug_fixes;    /* bugs fixed in the Australian and European releases */
+    int pal_tweaks;       /* small AUS/PAL changes that aren't clear bug fixes */
 } PCSettings;
 
 extern PCSettings g_pc_settings;

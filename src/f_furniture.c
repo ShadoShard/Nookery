@@ -12,6 +12,9 @@
 #include "m_debug.h"
 #include "m_house.h"
 #include "m_vibctl.h"
+#ifdef TARGET_PC
+#include "pc_settings.h"
+#endif
 
 ATTRIBUTE_ALIGN(32) static u16 fFTR_myhome_off_pal_table[][16] = {
     // clang-format off

@@ -114,6 +114,7 @@ struct UserSettings {
         borealis::config::Var<bool> palNumberFormat;
         borealis::config::Var<bool> palMetricUnits;
         borealis::config::Var<bool> palBugFixes;
+        borealis::config::Var<bool> palTweaks;
 
         explicit Enhancements(borealis::config::Registry& registry);
     } enhancements;
