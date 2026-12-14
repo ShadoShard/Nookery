@@ -1,0 +1,1 @@
+Build branch for the PAL regional settings AppImage (PR #164); not part of the PR.
