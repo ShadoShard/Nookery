@@ -58,8 +58,20 @@ static u32 mCD_sp_soncho_chk(lbRTC_year_t year, lbRTC_month_t month, lbRTC_day_t
         case lbRTC_JUNE:
 #if VERSION == VER_GAFU01_00
             wday = lbRTC_Week(year, month, day);
+#elif defined(TARGET_PC)
+            /* PAL regional settings: AUS/PAL fix, Father's Day is marked on the third Sunday of June */
+            wday = lbRTC_Week(year, month, g_pc_settings.pal_bug_fixes ? day : day + 1);
 #else
             wday = lbRTC_Week(year, month, day + 1);
+#endif
+#ifdef TARGET_PC
+            if (g_pc_settings.pal_bug_fixes) {
+                /* The third Sunday is the 15th to the 21st (the AUS/PAL check takes the 14th to the 20th, a week
+                 * early when June starts on a Monday) */
+                if (wday == lbRTC_SUNDAY && (day - 1) / lbRTC_WEEK == 2) {
+                    chk = (1 << 0);
+                }
+            } else
 #endif
             if (wday == lbRTC_SUNDAY && 1 + ((day - wday) / lbRTC_WEEK) == 3) {
                 chk = (1 << 0);

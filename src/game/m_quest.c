@@ -11,6 +11,9 @@
 #include "m_house.h"
 #include "m_event.h"
 #include "m_common_data.h"
+#ifdef TARGET_PC
+#include "pc_settings.h"
+#endif
 
 typedef struct grab_s {
     mActor_name_t item;
@@ -169,7 +172,14 @@ extern int mQst_CheckLimitOver(mQst_base_c* quest) {
                     lbRTC_TimeCopy(&temp, &quest->time_limit);
                     lbRTC_Sub_DD(&temp, days);
 
+#ifdef TARGET_PC
+                    /* PAL regional settings: PAL fix, a quest isn't cancelled in the same second it was given */
+                    if (lbRTC_IsOverTime(rtc_time, &temp) == lbRTC_OVER &&
+                        (!g_pc_settings.pal_bug_fixes ||
+                         lbRTC_IsEqualTime(rtc_time, &temp, lbRTC_CHECK_ALL) == FALSE)) {
+#else
                     if (lbRTC_IsOverTime(rtc_time, &temp) == lbRTC_OVER) {
+#endif
                         res = TRUE;
                     }
                 }

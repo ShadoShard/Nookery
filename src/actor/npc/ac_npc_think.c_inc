@@ -245,6 +245,12 @@ static int aNPC_check_entrance(NPC_ACTOR* nactorx) {
             }
 #else
             nactorx->movement.range_type = aNPC_MOVE_RANGE_TYPE_BLOCK;
+#ifdef TARGET_PC
+            /* PAL regional settings: AUS/PAL fix, special NPCs keep away from the acre's edges */
+            if (g_pc_settings.pal_bug_fixes && !aNPC_IS_NRM_NPC(nactorx)) {
+                nactorx->movement.range_type = aNPC_MOVE_RANGE_TYPE_SQUARE;
+            }
+#endif
 #endif
         } else {
             aNPC_set_request_act(nactorx, 2, aNPC_ACT_WAIT, aNPC_ACT_TYPE_DEFAULT, aNPC_req_default_data);

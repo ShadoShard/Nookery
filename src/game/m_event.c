@@ -971,6 +971,13 @@ static int init_special_event(int new_event) {
                                                    dates_p[mEv_SAVE_DATE_SPECIAL0] > rtc_sched.md)
                                                       ? 1
                                                       : 0);
+#ifdef TARGET_PC
+    /* PAL regional settings: AUS/PAL fix, a special event that runs past New Year no longer ends early */
+    if (g_pc_settings.pal_bug_fixes) {
+        special_end_ymdh.year =
+            (event_year % 100) + (dates_p[mEv_SAVE_DATE_SPECIAL0] > dates_p[mEv_SAVE_DATE_SPECIAL2] ? 1 : 0);
+    }
+#endif
 #endif
 
     special_end_ymdh.hour = get_special_event_end_time(type);
@@ -1013,6 +1020,11 @@ static int init_special_event(int new_event) {
 // Aus version prevents special events from happening on the last day of the year
 #if VERSION >= VER_GAFU01_00
             if (special_monthday[0].raw == mEv_MonthDay(lbRTC_DECEMBER, 31)) {
+                special_monthday[0].raw = after_n_day(special_monthday[0].raw, 1);
+            }
+#elif defined(TARGET_PC)
+            /* PAL regional settings: AUS/PAL fix, no special event on the last day of the year */
+            if (g_pc_settings.pal_bug_fixes && special_monthday[0].raw == mEv_MonthDay(lbRTC_DECEMBER, 31)) {
                 special_monthday[0].raw = after_n_day(special_monthday[0].raw, 1);
             }
 #endif
@@ -2021,7 +2033,13 @@ extern void mEv_2nd_init(Event_c* event) {
 #else
 extern void mEv_2nd_init(Event_c* event) {
     /* Disable morning aerobics if it is scheduled and the weather is rain */
+#ifdef TARGET_PC
+    /* PAL regional settings: AUS/PAL fix, checks today's saved weather, not the weather that is still showing */
+    if (g_pc_settings.pal_bug_fixes ? mEnv_SAVE_GET_WEATHER_TYPE(Save_Get(weather)) == mEnv_WEATHER_RAIN
+                                    : Common_Get(weather) == mEnv_WEATHER_RAIN) {
+#else
     if (Common_Get(weather) == mEnv_WEATHER_RAIN) {
+#endif
         u8 index = index_today[mEv_EVENT_MORNING_AEROBICS];
 
         if (index != 0xFF) {

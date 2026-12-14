@@ -13,6 +13,9 @@
 #include "m_name_table.h"
 #include "m_collision_bg.h"
 #include "m_random_field.h"
+#ifdef TARGET_PC
+#include "pc_settings.h"
+#endif
 
 #define mTRC_RTC_TIME_SECONDS(rtc_time) \
     (rtc_time->sec + (rtc_time->min + rtc_time->hour * mTM_MINUTES_IN_HOUR) * mTM_SECONDS_IN_MINUTE)
@@ -155,6 +158,9 @@ static void mTRC_mati_init() {
     pos.z = 740.0f;
 #if VERSION >= VER_GAFU01_00
     pos.y = mRF_CheckFieldStep3() ? 300 : 180;
+#elif defined(TARGET_PC)
+    /* PAL regional settings: AUS/PAL fix, train height in towns with three levels */
+    pos.y = g_pc_settings.pal_bug_fixes && mRF_CheckFieldStep3() ? 300 : 180;
 #else
     pos.y = 180.0f;
 #endif
@@ -177,6 +183,9 @@ static void mTRC_demo_init() {
     pos.z = 740.0f;
 #if VERSION >= VER_GAFU01_00
     pos.y = mRF_CheckFieldStep3() ? 300 : 180;
+#elif defined(TARGET_PC)
+    /* PAL regional settings: AUS/PAL fix, train height in towns with three levels */
+    pos.y = g_pc_settings.pal_bug_fixes && mRF_CheckFieldStep3() ? 300 : 180;
 #else
     pos.y = 180.0f;
 #endif
@@ -196,6 +205,9 @@ static void mTRC_call_init() {
     pos.z = 740.0f;
 #if VERSION >= VER_GAFU01_00
     pos.y = mRF_CheckFieldStep3() ? 300 : 180;
+#elif defined(TARGET_PC)
+    /* PAL regional settings: AUS/PAL fix, train height in towns with three levels */
+    pos.y = g_pc_settings.pal_bug_fixes && mRF_CheckFieldStep3() ? 300 : 180;
 #else
     pos.y = 180.0f;
 #endif
@@ -215,6 +227,9 @@ static void mTRC_norm_init() {
     pos.z = 740.0f;
 #if VERSION >= VER_GAFU01_00
     pos.y = mRF_CheckFieldStep3() ? 300 : 180;
+#elif defined(TARGET_PC)
+    /* PAL regional settings: AUS/PAL fix, train height in towns with three levels */
+    pos.y = g_pc_settings.pal_bug_fixes && mRF_CheckFieldStep3() ? 300 : 180;
 #else
     pos.y = 180.0f;
 #endif

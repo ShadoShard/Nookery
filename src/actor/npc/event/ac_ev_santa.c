@@ -4,6 +4,9 @@
 #include "m_common_data.h"
 #include "m_msg.h"
 #include "m_play.h"
+#ifdef TARGET_PC
+#include "pc_settings.h"
+#endif
 
 enum {
     aESNT_ACTION_TALK_END_WAIT,
@@ -109,6 +112,11 @@ static void aESNT_actor_ct(ACTOR* actorx, GAME* game) {
 // he could be tricked over and over without having to find him again.
 #if VERSION >= VER_GAFU01_00
         santa->npc_class.movement.range_type = aNPC_MOVE_RANGE_TYPE_SQUARE;
+#elif defined(TARGET_PC)
+        /* PAL regional settings: AUS/PAL fix, Jingle keeps away from the acre's edges */
+        if (g_pc_settings.pal_bug_fixes) {
+            santa->npc_class.movement.range_type = aNPC_MOVE_RANGE_TYPE_SQUARE;
+        }
 #endif
 
         event_p = (mEv_santa_event_c*)mEv_get_save_area(mEv_EVENT_TOY_DAY_JINGLE, 0);

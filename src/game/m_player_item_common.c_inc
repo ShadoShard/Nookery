@@ -399,6 +399,17 @@ static void Player_actor_CorrectSomething_net(ACTOR* actor, const xyz_t* pos) {
     PLAYER_ACTOR* player = (PLAYER_ACTOR*)actor;
     TOOLS_ACTOR* label = (TOOLS_ACTOR*)player->item_net_catch_label;
 
+#ifdef TARGET_PC
+    /* PAL regional settings: AUS/PAL fix, the caught insect's label is placed at draw time */
+    if (g_pc_settings.pal_bug_fixes) {
+        if (label != NULL && player->item_net_catch_type == mPlayer_NET_CATCH_TYPE_INSECT &&
+            !player->item_net_catch_correct_pos_set) {
+            player->item_net_catch_correct_pos = *pos;
+            player->item_net_catch_correct_pos_set = TRUE;
+        }
+        return;
+    }
+#endif
     if (label != NULL && player->item_net_catch_type == mPlayer_NET_CATCH_TYPE_INSECT) {
         Matrix_push();
         Matrix_translate(pos->x, pos->y, pos->z, MTX_LOAD);

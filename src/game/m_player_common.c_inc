@@ -8165,6 +8165,12 @@ static void Player_actor_Check_player_change_color_for_main(ACTOR* actorx, GAME*
 static int Player_actor_Check_InBlockRadioExercise(ACTOR* actorx) {
     // @BUG - the logic in this prevents radio exercise from working
     // indoors when an aerobics event is active
+#ifdef TARGET_PC
+    /* PAL regional settings: AUS/PAL fix, the exercise radio also works indoors during an aerobics event */
+    if (g_pc_settings.pal_bug_fixes && Common_Get(field_type) != mFI_FIELDTYPE2_FG) {
+        return aMR_RadioBgmNow() ? TRUE : FALSE;
+    }
+#endif
     if (mEv_check_status(mEv_EVENT_MORNING_AEROBICS, mEv_STATUS_RUN) ||
         mEv_check_status(mEv_EVENT_SPORTS_FAIR_AEROBICS, mEv_STATUS_RUN)) {
         int bx;
@@ -8651,7 +8657,7 @@ static void Player_actor_Set_Indoor_Camera_Index(ACTOR* actorx, GAME* game) {
     }
 }
 
-#if VERSION >= VER_GAFU01_00
+#if VERSION >= VER_GAFU01_00 || defined(TARGET_PC)
 static void Player_actor_Reset_item_net_catch_correct_pos(ACTOR* actorx) {
     PLAYER_ACTOR* player = (PLAYER_ACTOR*)actorx;
 

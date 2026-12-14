@@ -16,6 +16,7 @@
 #include "m_actor_shadow.h"
 #ifdef TARGET_PC
 #include "pc_bswap.h"
+#include "pc_settings.h"
 #endif
 
 extern aNPC_draw_data_c npc_draw_data_tbl[];

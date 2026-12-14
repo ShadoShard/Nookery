@@ -14,6 +14,9 @@
 #include "jaudio_NES/dvdthread.h"
 #include "jaudio_NES/verysimple.h"
 #include "jaudio_NES/neosthread.h"
+#ifdef TARGET_PC
+#include "pc_settings.h"
+#endif
 
 #define SE_GROUP NA_GROUP0 // all sound effects are played here using one of its 16 subtracks
 #define BGM0_GROUP NA_GROUP1 // first bgm group, swapped with second for crossfade
@@ -3034,6 +3037,13 @@ void Na_OngenPos(JaudioObjectId id, u8 index, u16 angle, f32 distance) {
     u8 found = 0;
     u8 foundIndex = 0;
     u8 found2 = 0;
+
+#ifdef TARGET_PC
+    /* PAL regional settings: AUS/PAL fix, no windmill sound while it turns too slowly to hear */
+    if (g_pc_settings.pal_bug_fixes && index == 0x4D && sou_kazaguruma_speed < 0.3f) {
+        return;
+    }
+#endif
 
     if (index == 0x44) {
         u8 unused = Na_RoomIncectPos(id, index, angle, distance);

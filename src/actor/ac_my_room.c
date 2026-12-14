@@ -18,6 +18,9 @@
 #include "m_mark_room.h"
 #include "sys_matrix.h"
 #include "m_rcp.h"
+#ifdef TARGET_PC
+#include "pc_settings.h"
+#endif
 
 enum {
     aMR_ICON_LEAF,
@@ -221,6 +224,19 @@ static aFTR_PROFILE* aMR_GetFurnitureProfile(u16 ftr_no) {
 
     return &iam_dummy;
 }
+
+#ifdef TARGET_PC
+/* PAL regional settings: AUS/PAL fix, items no longer sink into these two tables */
+static f32 aMR_GetFurnitureHeight(aFTR_PROFILE* profile) {
+    if (g_pc_settings.pal_bug_fixes && profile == &iam_sum_hal_table01) {
+        return 33.0f;
+    }
+    if (g_pc_settings.pal_bug_fixes && profile == &iam_tak_table02) {
+        return 31.0f;
+    }
+    return profile->height;
+}
+#endif
 
 static int aMR_GetItemCountInFurniture(FTR_ACTOR* ftr_actor) {
     int count = 0;
@@ -1020,7 +1036,11 @@ static int aMR_RegistMoveBg(FTR_ACTOR* ftr_actor, aFTR_PROFILE* profile) {
         f32 height;
 
         if (aMR_layer_set_info[ftr_actor->name] == aFTR_SET_TYPE_SURFACE) {
+#ifdef TARGET_PC
+            height = aMR_GetFurnitureHeight(profile);
+#else
             height = profile->height;
+#endif
         } else {
             height = 100.0f;
         }

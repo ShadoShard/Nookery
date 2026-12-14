@@ -12,6 +12,9 @@
 #include "m_event.h"
 #include "m_kankyo.h"
 #include "m_time.h"
+#ifdef TARGET_PC
+#include "pc_settings.h"
+#endif
 
 /* sizeof(aSOG_term_info_c) == 4 */
 typedef struct term_info_s {
@@ -1312,6 +1315,10 @@ static int aSOG_gyoei_place_check(u8 spawn_area, u32 block_type) {
 // Aus version clarifies that 'river mouth' spawns can only spawn in the river & sea block.
 #if VERSION >= VER_GAFU01_00
       if ((block_type & (mRF_BLOCKKIND_RIVER | mRF_BLOCKKIND_MARINE)) != (mRF_BLOCKKIND_RIVER | mRF_BLOCKKIND_MARINE)) {
+#elif defined(TARGET_PC)
+      /* PAL regional settings: AUS/PAL fix, river-mouth fish only appear where the river meets the sea */
+      if ((block_type & mRF_BLOCKKIND_RIVER) != mRF_BLOCKKIND_RIVER ||
+          (g_pc_settings.pal_bug_fixes && (block_type & mRF_BLOCKKIND_MARINE) != mRF_BLOCKKIND_MARINE)) {
 #else
       if ((block_type & mRF_BLOCKKIND_RIVER) != mRF_BLOCKKIND_RIVER) {
 #endif

@@ -375,7 +375,8 @@ static void Player_actor_draw_Normal(ACTOR* actorx, GAME* game) {
         Matrix_pull();
     }
 
-#if VERSION >= VER_GAFU01_00
+/* PAL regional settings: only set with the AUS/PAL fixes on, see Player_actor_CorrectSomething_net */
+#if VERSION >= VER_GAFU01_00 || defined(TARGET_PC)
     if (player->item_net_catch_correct_pos_set) {
         TOOLS_ACTOR* label = (TOOLS_ACTOR*)player->item_net_catch_label;
         

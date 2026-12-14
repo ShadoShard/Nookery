@@ -12,6 +12,9 @@
 #include "m_name_table.h"
 #include "m_common_data.h"
 #include "m_player_lib.h"
+#ifdef TARGET_PC
+#include "pc_settings.h"
+#endif
 
 enum {
     aITT_ACT_AVOID,
@@ -219,6 +222,10 @@ static int aITT_check_patience(ACTOR* actorx, GAME* game) {
 // Aus version checks if the insect is in a unit without a flower
 #if VERSION >= VER_GAFU01_00
             } else if (aITT_check_flower(actorx) == FALSE) {
+                insect->patience = 100.0f;
+#elif defined(TARGET_PC)
+                /* PAL regional settings: AUS/PAL fix, the insect flies off when its flower is gone */
+            } else if (g_pc_settings.pal_bug_fixes && aITT_check_flower(actorx) == FALSE) {
                 insect->patience = 100.0f;
 #endif
             }

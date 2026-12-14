@@ -17,6 +17,7 @@
 #include "graph.h"
 #ifdef TARGET_PC
 #include "pc_platform.h"
+#include "pc_settings.h"
 #endif
 
 static void Weather_Actor_ct(ACTOR* actor, GAME* game);
@@ -482,6 +483,10 @@ static void Weather_Actor_ct(ACTOR* actor, GAME* game) {
 // common data struct
 #if VERSION >= VER_GAFU01_00
         weather->current_aim_level = weather->current_level;
+#elif defined(TARGET_PC)
+        /* PAL regional settings: AUS/PAL fix, the weather keeps its saved strength when it loads */
+        weather->current_aim_level =
+            g_pc_settings.pal_bug_fixes ? weather->current_level : Common_Get(weather_intensity);
 #else
         weather->current_aim_level = Common_Get(weather_intensity);
 #endif
@@ -815,6 +820,11 @@ static void Weather_Actor_move(ACTOR* actor, GAME* game) {
 #if VERSION == VER_GAFU01_00
         field_id = mFI_GetFieldId();
         if (mFI_GET_TYPE(field_id) == mFI_FIELDTYPE2_FG && umbrella != weather->umbrella_flag) {
+#elif defined(TARGET_PC)
+        /* PAL regional settings: AUS/PAL fix, the umbrella only changes the rain sound outdoors */
+        field_id = mFI_GetFieldId();
+        if ((!g_pc_settings.pal_bug_fixes || mFI_GET_TYPE(field_id) == mFI_FIELDTYPE2_FG) &&
+            umbrella != weather->umbrella_flag) {
 #else
         if (umbrella != weather->umbrella_flag) {
 #endif

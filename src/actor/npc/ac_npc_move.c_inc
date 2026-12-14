@@ -82,7 +82,7 @@ static int aNPC_circleRangeCheck(NPC_ACTOR* nactorx, xyz_t* rev_pos_p, xyz_t pos
 }
 
 // Aus added this function
-#if VERSION >= VER_GAFU01_00
+#if VERSION >= VER_GAFU01_00 || defined(TARGET_PC)
 static int aNPC_squareRangeCheck(NPC_ACTOR* nactorx, xyz_t pos) {
     int ux;
     int uz;
@@ -139,7 +139,7 @@ static void aNPC_circleRangeRevice(NPC_ACTOR* nactorx) {
 #endif
 
 // Aus version adds this function
-#if VERSION >= VER_GAFU01_00
+#if VERSION >= VER_GAFU01_00 || defined(TARGET_PC)
 static void aNPC_moveRangeRevice(NPC_ACTOR* nactorx) {
     int bx;
     int bz;
@@ -194,7 +194,7 @@ static int aNPC_moveRangeCheck2(NPC_ACTOR* nactorx, xyz_t* rev_pos_p, xyz_t pos,
             ret = aNPC_circleRangeCheck(nactorx, rev_pos_p, pos);
             break;
 // Aus version adds this new move range bound type
-#if VERSION >= VER_GAFU01_00
+#if VERSION >= VER_GAFU01_00 || defined(TARGET_PC)
         case aNPC_MOVE_RANGE_TYPE_SQUARE:
             ret = aNPC_squareRangeCheck(nactorx, pos);
             break;
@@ -673,7 +673,16 @@ static void aNPC_actor_move_show_before(ACTOR* actorx, GAME* game) {
     aNPC_position_move(actorx);
     aNPC_BGcheck(nactorx, actorx);
     aNPC_entranceCheck(nactorx);
+#ifdef TARGET_PC
+    /* PAL regional settings: AUS/PAL fix, keeps NPCs inside their move range (the US check below runs inside it) */
+    if (g_pc_settings.pal_bug_fixes) {
+        aNPC_moveRangeRevice(nactorx);
+    } else {
+        aNPC_circleRangeRevice(nactorx);
+    }
+#else
     aNPC_circleRangeRevice(nactorx);
+#endif
     aNPC_set_condition_info(nactorx);
 }
 

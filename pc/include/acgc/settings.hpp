@@ -113,6 +113,7 @@ struct UserSettings {
         borealis::config::Var<bool> palEventDates;
         borealis::config::Var<bool> palNumberFormat;
         borealis::config::Var<bool> palMetricUnits;
+        borealis::config::Var<bool> palBugFixes;
 
         explicit Enhancements(borealis::config::Registry& registry);
     } enhancements;

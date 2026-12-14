@@ -128,7 +128,11 @@ static int aMR_RequestItemToFitFurniture(ACTOR* actorx, FTR_ACTOR* ftr_actor) {
         if (ut_count != 0) {
             aFTR_PROFILE* profile = aMR_GetFurnitureProfile(ftr_actor->name);
             f32 bg_y = mCoBG_GetBgY_OnlyCenter_FromWpos2(ftr_actor->position, 0.0f);
+#ifdef TARGET_PC
+            f32 height = aMR_GetFurnitureHeight(profile);
+#else
             f32 height = profile->height;
+#endif
             f32 pos_y = height + bg_y;
             mActor_name_t* fg_layer1_p = aMR_GetLayerTopFg(mCoBG_LAYER1);
 
@@ -1418,7 +1422,11 @@ static void aMR_MakeBaseFurnitureCollisionData(aFTR_collision_c* ftr_col, u16 ft
     down = size_info->z[0];
     edge_x = size_info->edge[0];
     edge_z = size_info->edge[1];
+#ifdef TARGET_PC
+    height = aMR_GetFurnitureHeight(profile);
+#else
     height = profile->height;
+#endif
 
     ftr_col[0].start[0] = -(right * scale.x);
     ftr_col[0].start[1] = -(left * scale.z);

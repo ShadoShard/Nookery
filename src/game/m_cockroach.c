@@ -6,6 +6,9 @@
 #include "m_field_info.h"
 #include "m_scene_table.h"
 #include "m_common_data.h"
+#ifdef TARGET_PC
+#include "pc_settings.h"
+#endif
 
 /**
  * @brief Clamps the input cockroach count between [0, mCkRh_MAX_NUM].
@@ -77,6 +80,15 @@ extern void mCkRh_InitGokiSaveData_IslandPlayerRoom() {
 
     Save_Set(island.cottage.goki.num, 0);
     Save_Set(island.cottage.goki.pad, 0);
+#ifdef TARGET_PC
+    /* PAL regional settings: AUS/PAL fix, the cottage's cockroach timer starts when the player first leaves it */
+    if (g_pc_settings.pal_bug_fixes) {
+        Save_Set(island.cottage.goki.time.year, 0);
+        Save_Set(island.cottage.goki.time.month, 0);
+        Save_Set(island.cottage.goki.time.day, 0);
+        return;
+    }
+#endif
     Save_Set(island.cottage.goki.time.year, rtc_time->year);
     Save_Set(island.cottage.goki.time.month, rtc_time->month);
     Save_Set(island.cottage.goki.time.day, rtc_time->day);
@@ -209,6 +221,13 @@ extern void mCkRh_DecideNowGokiFamilyCount(int player_no) {
         }
     }
 #else
+#ifdef TARGET_PC
+    /* PAL regional settings: AUS/PAL fix, no cockroaches before the timer has started. Only the fix stores year 0, so
+     * the check stays on and such a save stays right with the fix turned off. */
+    if (Save_Get(island).cottage.goki.time.year == 0) {
+        return;
+    }
+#endif
     day_gap = mCkRh_DaysGapCompareWithCottageSaveTime();
     if (day_gap > mCkRh_INTERVAL_DAYS) {
         u8* goki_num = Save_GetPointer(island.cottage.goki.num);

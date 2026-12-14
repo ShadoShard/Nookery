@@ -7,6 +7,9 @@
 #include "ac_reset_demo.h"
 #include "m_bgm.h"
 #include "m_house.h"
+#ifdef TARGET_PC
+#include "pc_settings.h"
+#endif
 
 enum {
     aMJN2_THINK_START_WAIT,

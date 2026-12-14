@@ -9,6 +9,10 @@
 #include "m_player_lib.h"
 #include "m_bg_type.h"
 #include "m_fg_type.h"
+#ifdef TARGET_PC
+#include "m_snowman.h"
+#include "pc_settings.h"
+#endif
 
 static mCoBG_Collision_u l_edge_ut = { { 0, 31, 31, 31, 31, 31, mCoBG_ATTRIBUTE_GRASS0 } };
 
@@ -2458,6 +2462,11 @@ static void mFI_SetFGStructureKeep(mActor_name_t* item_p, mActor_name_t replace_
 // Aus version cleans up any snowmen here
 #if VERSION >= VER_GAFU01_00
         mSN_ClearSnowman(item_p);
+#elif defined(TARGET_PC)
+        /* PAL regional settings: AUS/PAL fix, a snowman's record is cleared along with it */
+        if (g_pc_settings.pal_bug_fixes) {
+            mSN_ClearSnowman(item_p);
+        }
 #endif
     }
 

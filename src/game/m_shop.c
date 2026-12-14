@@ -37,6 +37,20 @@ static mActor_name_t* mSP_diary_list[mSP_LIST_NUM] = { diary_listA, diary_listB,
 static mActor_name_t** mSP_goods_seg_inf[mSP_KIND_EXTENDED_MAX] = { mSP_ftr_list,    mSP_binsen_list, mSP_cloth_list,
                                                                     mSP_carpet_list, mSP_wall_list,   mSP_diary_list };
 
+#ifdef TARGET_PC
+/* PAL regional settings: AUS/PAL fix, the igloo's prize list without the stray dummy item at its end */
+static mActor_name_t* mSP_pc_kamakura_list(mActor_name_t* list) {
+    static mActor_name_t fixed[16];
+    int i;
+
+    for (i = 0; i < (int)ARRAY_COUNT(fixed) - 1 && list[i] != EMPTY_NO && list[i] != FTR_START(FTR_DUMMY); i++) {
+        fixed[i] = list[i];
+    }
+    fixed[i] = EMPTY_NO;
+    return fixed;
+}
+#endif
+
 static void mSP_InitItemTable(mActor_name_t* item_table, int count) {
     int i;
 
@@ -103,6 +117,11 @@ static mActor_name_t* mSP_SelectListFromPriority(mActor_name_t** lists, u8* prio
             break;
         case mSP_LISTTYPE_KAMAKURA:
             list = lists[mSP_LIST_KAMAKURA];
+#ifdef TARGET_PC
+            if (g_pc_settings.pal_bug_fixes && list != NULL) {
+                list = mSP_pc_kamakura_list(list);
+            }
+#endif
             break;
         case mSP_LISTTYPE_HARVEST:
             list = lists[mSP_LIST_HARVEST];

@@ -191,6 +191,8 @@
   "settings.gameplay.original_section": "Original Experience",
   "settings.gameplay.pal_24h_clock": "24-Hour Clock",
   "settings.gameplay.pal_24h_clock_help": "Show times as 21:00 instead of 9:00 p.m. on the clock, in dialogue and in letters.",
+  "settings.gameplay.pal_bug_fixes": "Bug Fixes",
+  "settings.gameplay.pal_bug_fixes_help": "Include the bug fixes of the Australian and European releases, such as Father's Day on the right calendar day, no Morning Aerobics in the rain and Jingle staying inside his acre. Some take effect from the next day or the next time an area loads.",
   "settings.gameplay.pal_date_order": "Day/Month Dates",
   "settings.gameplay.pal_date_order_help": "Put the day before the month, as in 13 December or \"the 13th of December\", on the clock, menus, notice board, dialogue and letters.",
   "settings.gameplay.pal_event_dates": "Event Dates",

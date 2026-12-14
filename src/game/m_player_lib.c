@@ -3251,6 +3251,12 @@ extern int mPlib_Check_scoop_after(GAME* game, xyz_t* pos_p, mActor_name_t* item
                                     *item_p = scoop_fg;
                                     return mPlayer_INDEX_REFLECT_SCOOP;
                                 }
+#elif defined(TARGET_PC)
+                                /* PAL regional settings: AUS/PAL fix, the money rock works next to a villager */
+                                if (g_pc_settings.pal_bug_fixes && is_stone_tencoin) {
+                                    *item_p = scoop_fg;
+                                    return mPlayer_INDEX_REFLECT_SCOOP;
+                                }
 #endif
 
                                 return mPlayer_INDEX_AIR_SCOOP;

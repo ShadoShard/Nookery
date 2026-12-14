@@ -74,9 +74,21 @@ static int aMJN2_check_submenu(GAME_PLAY* play) {
                     default:
                         break;
                 }
+#ifdef TARGET_PC
+                /* PAL regional settings: AUS/PAL fix, reading a sign also counts */
+                if (g_pc_settings.pal_bug_fixes && ITEM_IS_SIGNBOARD(player->item_in_front)) {
+                    ret = TRUE;
+                }
+#endif
             }
         }
     }
+#ifdef TARGET_PC
+    /* PAL regional settings: AUS/PAL fix, opening the pockets with Y also counts */
+    if (g_pc_settings.pal_bug_fixes && chkTrigger(BUTTON_Y)) {
+        ret = TRUE;
+    }
+#endif
 
     return ret;
 }
